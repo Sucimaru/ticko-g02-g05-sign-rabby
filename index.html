@@ -238,7 +238,7 @@ var connectedAccount = null;
 var chainIdHex = null;
 var selTest = 'T1';
 var signed = null;
-var history = [];
+var sigHistory = [];
 var countdownTimer = null;
 
 function el(id) { return document.getElementById(id); }
@@ -410,11 +410,13 @@ function renderResult(rec) {
 }
 
 function renderHistory() {
-  if (history.length <= 1) { el('historyCard').style.display = 'none'; return; }
+  if (!Array.isArray(sigHistory)) sigHistory = [];
+  if (sigHistory.length <= 1) { el('historyCard').style.display = 'none'; return; }
   el('historyCard').style.display = 'block';
   var list = el('historyList');
   list.innerHTML = '';
-  history.forEach(function (h) {
+  sigHistory.forEach(function (h) {
+    if (!h || typeof h.signature !== 'string') return;
     var d = document.createElement('div');
     d.className = 'box';
     d.style.marginBottom = '8px';
@@ -526,9 +528,8 @@ el('btnSign').addEventListener('click', async function () {
       postBody: body
     };
     signed = rec;
-    history.unshift(rec);
     renderResult(rec);
-    renderHistory();
+    try { sigHistory.unshift(rec); renderHistory(); } catch (e) { /* riwayat tidak boleh menggagalkan tampilan signature */ }
   } catch (e) {
     el('signError').textContent = 'Gagal tanda tangan: ' + (e && e.message ? e.message : e);
   } finally {

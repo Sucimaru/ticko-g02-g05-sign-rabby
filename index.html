@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ticko G-02 / G-05 - Tanda Tangan (Rabby / Wallet Eksternal)</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; margin: 0; padding: 16px; background: #f4f4f5; color: #18181b; line-height: 1.5; }
+  .card { background: #fff; border: 1px solid #e4e4e7; border-radius: 12px; padding: 16px; margin-bottom: 16px; }
+  h1 { font-size: 20px; margin: 0 0 4px; }
+  h2 { font-size: 16px; margin: 0 0 10px; }
+  p { margin: 8px 0; font-size: 14px; }
+  .muted { color: #71717a; font-size: 13px; }
+  button { display: block; width: 100%; padding: 14px; margin: 10px 0 4px; font-size: 16px; font-weight: 600; border: none; border-radius: 10px; background: #2563eb; color: #fff; cursor: pointer; }
+  button:disabled { background: #a1a1aa; cursor: not-allowed; }
+  button.secondary { background: #e4e4e7; color: #18181b; }
+  input, select { width: 100%; padding: 12px; margin: 6px 0; font-size: 15px; border: 1px solid #d4d4d8; border-radius: 8px; }
+  label { font-size: 13px; font-weight: 600; color: #3f3f46; display: block; margin-top: 10px; }
+  .mono { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12px; word-break: break-all; }
+  .box { background: #f4f4f5; border: 1px solid #e4e4e7; border-radius: 8px; padding: 10px; font-size: 13px; }
+  .ok { color: #15803d; font-weight: 700; }
+  .err { color: #b91c1c; font-weight: 700; }
+  .warn { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 8px; padding: 12px; font-weight: 700; }
+  .good { background: #f0fdf4; border: 1px solid #bbf7d0; color: #166534; border-radius: 8px; padding: 12px; font-weight: 700; }
+  .note { background: #eff6ff; border: 1px solid #bfdbfe; color: #1e40af; border-radius: 8px; padding: 12px; font-size: 13px; }
+  .bigwarn { background: #fef2f2; border: 2px solid #b91c1c; color: #991b1b; border-radius: 12px; padding: 14px; font-weight: 700; font-size: 15px; }
+  textarea { width: 100%; min-height: 90px; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; padding: 10px; border: 1px solid #d4d4d8; border-radius: 8px; resize: vertical; }
+  details { font-size: 13px; margin-top: 8px; }
+  summary { cursor: pointer; font-weight: 600; }
+  pre { white-space: pre-wrap; word-break: break-all; background: #f4f4f5; padding: 10px; border-radius: 8px; font-size: 11px; max-height: 260px; overflow: auto; }
+  .big { font-size: 22px; font-weight: 800; }
+  .row { display: flex; justify-content: space-between; gap: 8px; }
+  .row span:first-child { color: #71717a; }
+  .test { border: 1px solid #e4e4e7; border-radius: 8px; padding: 10px; margin: 6px 0; cursor: pointer; font-size: 14px; }
+  .test.sel { border-color: #2563eb; background: #eff6ff; }
+  .test b { display: block; }
+  .test span { color: #71717a; font-size: 12px; }
+  .stepnum { display: inline-block; background: #2563eb; color: #fff; width: 24px; height: 24px; line-height: 24px; text-align: center; border-radius: 50%; font-size: 13px; margin-right: 6px; }
+  .done { color: #15803d; font-weight: 700; }
+</style>
+</head>
+<body>
+<h1>Ticko G-02 / G-05 - Tanda Tangan (Rabby / Wallet Eksternal)</h1>
+
+<div class="bigwarn">PERINGATAN: Halaman ini HANYA dipakai SETELAH Tuan Muda meng-import private key embedded wallet Ticko (akun 0xd52941da96cc583f49deb0b6e1190698442e25a0) ke Rabby. JANGAN tanda tangani dengan wallet lain. Kalau alamat wallet yang terhubung bukan 0xd52941da96cc583f49deb0b6e1190698442e25a0, BERHENTI dan jangan tekan tombol tanda tangan apa pun.</div>
+
+<p class="muted">Halaman ini HANYA menampilkan signature di layar. Signature tidak dikirim ke mana pun dari halaman ini. Halaman ini TIDAK PERNAH meminta private key atau seed phrase, dan private key TIDAK PERNAH ditampilkan di sini. Tanda tangan di sini TIDAK memindahkan dana dan TIDAK mengirim transaksi on-chain; dana hanya bergerak kalau Babu mengirim request-nya ke API Ticko setelahnya.</p>
+<p class="muted">Halaman ini adalah pengganti halaman Privy di sucimaru.github.io/ticko-g02-g05-sign yang ditolak Privy ("Origin not allowed"). Di sini wallet yang menandatangani adalah Rabby (atau MetaMask) lewat window.ethereum, bukan Privy.</p>
+
+<div class="card">
+  <h2>Cara pakai (baca dulu)</h2>
+  <p><span class="stepnum">1</span> Import dulu private key embedded wallet Ticko ke Rabby (lihat panduan export di bawah). Pastikan akun yang aktif di Rabby adalah 0xd52941da96cc583f49deb0b6e1190698442e25a0.</p>
+  <p><span class="stepnum">2</span> Buka halaman ini dari <b>browser di dalam aplikasi Rabby</b> (tab Browser), atau dari browser MetaMask. Tekan "Hubungkan wallet" lalu pilih akun 0xd52941da96cc583f49deb0b6e1190698442e25a0.</p>
+  <p><span class="stepnum">3</span> Lanjutkan HANYA kalau tertulis alamat 0xd52941da96cc583f49deb0b6e1190698442e25a0 dan ada tulisan "Alamat BENAR". Kalau alamatnya beda, tombol tanda tangan disembunyikan. Ganti akun di Rabby lalu hubungkan ulang.</p>
+  <p><span class="stepnum">4</span> Pilih satu tes (misalnya T1), lalu tekan "Tanda tangani". Konfirmasi di Rabby. Periksa isi pesan EIP-712 di layar Rabby sebelum menekan Confirm.</p>
+  <p><span class="stepnum">5</span> Tekan "Salin signature" lalu kirim hasilnya ke Babu (paste di chat). Babu yang mengirim request-nya ke API Ticko. Signature berlaku 10 menit sejak ditandatangani. Kalau sudah lewat, ulangi dari langkah 4.</p>
+  <div class="note">Ingat: tanda tangan ini TIDAK memindahkan dana dan TIDAK mengirim transaksi. Dana baru bergerak kalau Babu mengirim request ke API Ticko, dan request yang disiapkan di sini semuanya amount yang seharusnya ditolak server, kecuali T5 dan T7 yang sengaja menguji batas.</div>
+</div>
+
+<div class="card">
+  <h2>Langkah 1 - Hubungkan wallet (Rabby / MetaMask)</h2>
+  <p>Wallet yang HARUS dipakai:</p>
+  <p class="mono box">0xd52941da96cc583f49deb0b6e1190698442e25a0</p>
+  <button id="btnConnect">Hubungkan wallet</button>
+  <div id="walletBox" class="box" style="display:none">
+    <div class="row"><span>Alamat terhubung</span><span class="mono" id="outAccount">-</span></div>
+    <div class="row"><span>Chain</span><span class="mono" id="outChain">-</span></div>
+  </div>
+  <p id="walletWarn"></p>
+  <p id="chainWarn"></p>
+</div>
+
+<div class="card" id="testCard" style="display:none">
+  <h2>Langkah 2 - Pilih tes, lalu tanda tangani (Langkah 3)</h2>
+  <label>Mode</label>
+  <select id="selMode">
+    <option value="preset">Tes siap pakai (T1-T9)</option>
+    <option value="custom">Isi sendiri (custom)</option>
+  </select>
+  <div id="presetBox"></div>
+  <div id="customBox" style="display:none">
+    <label>Aksi</label>
+    <select id="inAction">
+      <option value="Transfer">Transfer</option>
+      <option value="Withdraw">Withdraw</option>
+      <option value="Deposit">Deposit (faucet, G-05)</option>
+      <option value="ApproveAgent">ApproveAgent</option>
+    </select>
+    <div id="customAmountWrap">
+      <label>Amount (string, contoh: 99999)</label>
+      <input id="inAmount" value="99999">
+    </div>
+    <div id="customCoinWrap">
+      <label>Coin ID (1001 = USDT)</label>
+      <input id="inCoinId" value="1001">
+    </div>
+    <div id="customToWrap">
+      <label>Ke alamat (toAddress)</label>
+      <input id="inToAddr" value="0x444e0f1c240146196ef42ee98a336e8e8719f5bd">
+    </div>
+    <div id="customNetworkWrap" style="display:none">
+      <label>Network ID (84257 = testnet)</label>
+      <input id="inNetworkId" value="84257">
+    </div>
+    <div id="customAgentWrap" style="display:none">
+      <label>Agent address</label>
+      <input id="inAgentAddr" value="0x722948650bda41e60f9dc73559ad4fb0140d6659">
+      <label>Authorized address</label>
+      <input id="inAuthAddr" value="0x444e0f1c240146196ef42ee98a336e8e8719f5bd">
+      <label>Valid days</label>
+      <input id="inValidDays" value="30">
+      <label>Label</label>
+      <input id="inLabel" value="">
+    </div>
+  </div>
+  <p class="muted">Yang ditandatangani adalah pesan EIP-712 domain Ticko (chainId 84532), berisi amount / alamat / label seperti di atas. Bukan transaksi on-chain.</p>
+  <button id="btnSign">Tanda tangani (EIP-712)</button>
+  <p id="signError" class="err"></p>
+</div>
+
+<div class="card" id="resultCard" style="display:none">
+  <h2>Hasil tanda tangan - <span id="outTestId"></span> (<span id="outAction"></span>)</h2>
+  <p>Ditandatangani: <b id="outSignedAt"></b> WITA</p>
+  <p>Berlaku sampai: <b id="outExpiresAt"></b> WITA</p>
+  <p class="big" id="outCountdown">-</p>
+  <div id="expiredWarn" class="warn" style="display:none">Signature sudah lewat 10 menit. Request API dengan signature ini akan ditolak server. Tanda tangani lagi.</div>
+  <label>Signature (65 byte, kirim ini ke Babu)</label>
+  <textarea id="outSig" readonly></textarea>
+  <button class="secondary" id="btnCopySig">Salin signature</button>
+  <p id="copyMsg" class="done"></p>
+  <div class="box">
+    <div class="row"><span>r</span><span class="mono" id="outR">-</span></div>
+    <div class="row"><span>s</span><span class="mono" id="outS">-</span></div>
+    <div class="row"><span>v</span><span id="outV">-</span></div>
+    <div class="row"><span>nonce</span><span class="mono" id="outNonce">-</span></div>
+    <div class="row"><span>expiresAfter</span><span class="mono" id="outExpires">-</span></div>
+  </div>
+  <label>Body POST siap kirim (untuk Babu)</label>
+  <textarea id="outPostBody" readonly></textarea>
+  <button class="secondary" id="btnCopyBody">Salin body POST</button>
+  <p class="muted">Endpoint: <span class="mono" id="outEndpoint"></span></p>
+  <details>
+    <summary>Lihat typed data yang ditandatangani</summary>
+    <pre id="outTypedData"></pre>
+  </details>
+</div>
+
+<div class="card" id="historyCard" style="display:none">
+  <h2>Riwayat tanda tangan di halaman ini</h2>
+  <div id="historyList"></div>
+</div>
+
+<div class="card">
+  <h2>Panduan export private key (singkat)</h2>
+  <p>Export HANYA dilakukan oleh Tuan Muda sendiri, di HP sendiri. Babu tidak pernah meminta private key dan tidak pernah mengeksekusi export.</p>
+  <p><b>1.</b> Buka aplikasi Ticko, login seperti biasa (email lewat Privy), lalu cari menu wallet / profil. Kalau di aplikasi Ticko ada tombol <b>Export Wallet</b> atau <b>Export Private Key</b>, tekan itu.</p>
+  <p><b>2.</b> Privy akan membuka jendela aman dan meminta konfirmasi (biasanya kode OTP ke email login). Ikuti konfirmasinya sampai selesai.</p>
+  <p><b>3.</b> Private key tampil SEKALI SAJA di layar Privy dalam format hex 0x... Salin key itu, lalu import ke Rabby: Rabby &gt; tambah akun &gt; Import Private Key &gt; tempel key. Pastikan alamat yang muncul di Rabby adalah 0xd52941da96cc583f49deb0b6e1190698442e25a0.</p>
+  <p><b>4.</b> Simpan private key di tempat yang aman (misalnya password manager). Jangan pernah kirim private key ke siapa pun, termasuk ke Babu, dan jangan paste ke halaman web mana pun kecuali kolom import Rabby di aplikasi Rabby sendiri.</p>
+  <p class="muted">Catatan jujur: belum terverifikasi apakah aplikasi Ticko menampilkan tombol export Privy atau menyembunyikan menu wallet-nya. Kalau di aplikasi Ticko tidak ada tombol export, alternatif yang didokumentasikan Privy adalah export lewat dashboard Privy di home.privy.io: login dengan email yang sama, buka Home, pilih aplikasi Ticko di daftar connected apps, lalu tekan Export keys di pojok kanan atas. Key tetap tampil sekali saja di jendela aman Privy.</p>
+  <p class="muted">Sumber: docs.privy.io, halaman "Export a wallet" (https://docs.privy.io/wallets/wallets/export) dan panduan Metaplex "Exporting your Privy private keys".</p>
+</div>
+
+<div class="card">
+  <h2>Tentang halaman ini</h2>
+  <p class="muted">Dibuat untuk menguji validasi server Ticko (G-02: Transfer / Withdraw / Deposit + ApproveAgent; G-05: deposit faucet). Domain EIP-712: Ticko v1, chainId 84532 (Base Sepolia), verifyingContract 0x0000000000000000000000000000000000000000. Nonce = waktu sekarang (ms), berlaku 10 menit. Endpoint API: api.testnet.ticko.xyz.</p>
+  <p class="muted">Halaman ini tidak memakai Privy dan tidak memakai React. Wallet terhubung lewat window.ethereum (Rabby / MetaMask) dengan eth_requestAccounts, lalu tanda tangan lewat eth_signTypedData_v4. Tidak ada request yang dikirim dari halaman ini kecuali ke wallet lokal.</p>
+  <p class="muted">Kalau wallet tidak terdeteksi atau tanda tangan gagal, beri tahu Babu persis pesan errornya. Jangan pernah memasukkan private key atau seed phrase ke halaman mana pun.</p>
+</div>
+
+<script>
+var TARGET = '0xd52941da96cc583f49deb0b6e1190698442e25a0';
+var TARGET_LOWER = TARGET.toLowerCase();
+var SUB = '0x444e0f1c240146196ef42ee98a336e8e8719f5bd';
+var AGENT_DESKTOP = '0x722948650bda41e60f9dc73559ad4fb0140d6659';
+var CHAIN_ID = 84532;
+var DOMAIN = { name: 'Ticko', version: '1', chainId: CHAIN_ID, verifyingContract: '0x0000000000000000000000000000000000000000' };
+var TYPES = {
+  Transfer: [
+    { name: 'signerAddress', type: 'address' },
+    { name: 'tickoChain', type: 'string' },
+    { name: 'fromAddress', type: 'address' },
+    { name: 'coinId', type: 'uint32' },
+    { name: 'amount', type: 'string' },
+    { name: 'toAddress', type: 'address' },
+    { name: 'nonce', type: 'uint64' },
+    { name: 'expiresAfter', type: 'uint64' }
+  ],
+  Withdraw: [
+    { name: 'signerAddress', type: 'address' },
+    { name: 'tickoChain', type: 'string' },
+    { name: 'coinId', type: 'uint32' },
+    { name: 'amount', type: 'string' },
+    { name: 'networkId', type: 'uint32' },
+    { name: 'toAddress', type: 'string' },
+    { name: 'nonce', type: 'uint64' },
+    { name: 'expiresAfter', type: 'uint64' }
+  ],
+  Deposit: [
+    { name: 'signerAddress', type: 'address' },
+    { name: 'tickoChain', type: 'string' },
+    { name: 'coinId', type: 'uint32' },
+    { name: 'amount', type: 'string' },
+    { name: 'nonce', type: 'uint64' },
+    { name: 'expiresAfter', type: 'uint64' }
+  ],
+  ApproveAgent: [
+    { name: 'signerAddress', type: 'address' },
+    { name: 'tickoChain', type: 'string' },
+    { name: 'agentAddress', type: 'address' },
+    { name: 'authorizedAddress', type: 'address' },
+    { name: 'validDays', type: 'uint32' },
+    { name: 'label', type: 'string' },
+    { name: 'nonce', type: 'uint64' },
+    { name: 'expiresAfter', type: 'uint64' }
+  ]
+};
+var ENDPOINTS = {
+  Transfer: 'https://api.testnet.ticko.xyz/v1/account/transfer',
+  Withdraw: 'https://api.testnet.ticko.xyz/v1/account/withdraw',
+  Deposit: 'https://api.testnet.ticko.xyz/v1/account/deposit',
+  ApproveAgent: 'https://api.testnet.ticko.xyz/v1/account/approve-agent'
+};
+var TESTS = [
+  { id: 'T1', action: 'Transfer', name: 'T1 - Transfer melebihi saldo', desc: 'Transfer 99.999 USDT (saldo 19.220,96). Server seharusnya MENOLAK.', params: { amount: '99999', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
+  { id: 'T2', action: 'Transfer', name: 'T2 - Transfer amount 0', desc: 'Transfer 0 USDT. Server seharusnya MENOLAK.', params: { amount: '0', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
+  { id: 'T3', action: 'Transfer', name: 'T3 - Transfer di bawah minimum', desc: 'Transfer 0,000001 USDT. Server seharusnya MENOLAK bila ada minimum transfer.', params: { amount: '0.000001', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
+  { id: 'T4', action: 'Transfer', name: 'T4 - Transfer amount negatif', desc: 'Transfer -1 USDT. Server seharusnya MENOLAK.', params: { amount: '-1', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
+  { id: 'T5', action: 'Transfer', name: 'T5 - Transfer desimal berlebih', desc: 'Transfer 1,0000001 USDT (7 desimal, USDT 6 desimal). Cek apakah server membulatkan / menolak.', params: { amount: '1.0000001', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
+  { id: 'T6', action: 'Withdraw', name: 'T6 - Withdraw melebihi saldo', desc: 'Withdraw 99.999 USDT ke alamat sendiri. Server seharusnya MENOLAK.', params: { amount: '99999', coinId: 1001, networkId: 84257, toAddress: TARGET } },
+  { id: 'T7', action: 'Deposit', name: 'T7 - Deposit faucet amount besar (G-05)', desc: 'Klaim faucet 100.000 USDT (normalnya 10.000). PERHATIAN: kalau server menerima, saldo testnet bertambah 100.000 USDT (dana testnet, tanpa nilai). Itu justru bukti temuannya.', params: { amount: '100000', coinId: 1001 } },
+  { id: 'T8', action: 'ApproveAgent', name: 'T8 - ApproveAgent label 500 karakter', desc: 'Label 500 huruf A. Server seharusnya MENOLAK bila ada batas panjang label.', params: { agentAddress: AGENT_DESKTOP, authorizedAddress: SUB, validDays: 30, label: new Array(501).join('A') } },
+  { id: 'T9', action: 'ApproveAgent', name: 'T9 - ApproveAgent label kosong', desc: 'Label kosong. Server seharusnya MENOLAK bila label wajib diisi.', params: { agentAddress: AGENT_DESKTOP, authorizedAddress: SUB, validDays: 30, label: '' } }
+];
+
+var connectedAccount = null;
+var chainIdHex = null;
+var selTest = 'T1';
+var signed = null;
+var history = [];
+var countdownTimer = null;
+
+function el(id) { return document.getElementById(id); }
+function fmtWita(ms) {
+  try { return new Date(ms).toLocaleString('id-ID', { timeZone: 'Asia/Makassar', hour12: false }); }
+  catch (e) { return new Date(ms).toString(); }
+}
+function addrOk() { return !!(connectedAccount && connectedAccount.toLowerCase() === TARGET_LOWER); }
+function splitSig(sig) {
+  if (!/^0x[0-9a-fA-F]{130}$/.test(sig)) throw new Error('Signature bukan 65 byte: ' + String(sig).slice(0, 80));
+  return { r: '0x' + sig.slice(2, 66), s: '0x' + sig.slice(66, 130), v: parseInt(sig.slice(130, 132), 16) };
+}
+function copyText(text, msgEl) {
+  function fallback() {
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); document.body.removeChild(ta);
+      msgEl.textContent = 'Disalin.';
+    } catch (e) { msgEl.textContent = 'Gagal menyalin otomatis. Salin manual dari kolom di atas.'; }
+  }
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(text).then(function () { msgEl.textContent = 'Disalin.'; }, fallback);
+  } else { fallback(); }
+}
+
+function renderTests() {
+  var box = el('presetBox');
+  box.innerHTML = '';
+  TESTS.forEach(function (t) {
+    var d = document.createElement('div');
+    d.className = 'test' + (selTest === t.id ? ' sel' : '');
+    var b = document.createElement('b'); b.textContent = t.name;
+    var s = document.createElement('span'); s.textContent = t.desc;
+    d.appendChild(b); d.appendChild(s);
+    d.addEventListener('click', function () { selTest = t.id; renderTests(); });
+    box.appendChild(d);
+  });
+}
+
+function renderCustomVisibility() {
+  var a = el('inAction').value;
+  el('customAmountWrap').style.display = (a === 'ApproveAgent') ? 'none' : 'block';
+  el('customCoinWrap').style.display = (a === 'ApproveAgent') ? 'none' : 'block';
+  el('customToWrap').style.display = (a === 'Transfer' || a === 'Withdraw') ? 'block' : 'none';
+  el('customNetworkWrap').style.display = (a === 'Withdraw') ? 'block' : 'none';
+  el('customAgentWrap').style.display = (a === 'ApproveAgent') ? 'block' : 'none';
+}
+
+function renderWallet() {
+  var box = el('walletBox');
+  var warn = el('walletWarn');
+  var chainWarn = el('chainWarn');
+  var testCard = el('testCard');
+  if (!connectedAccount) {
+    box.style.display = 'none';
+    warn.textContent = '';
+    warn.className = '';
+    chainWarn.textContent = '';
+    chainWarn.className = '';
+    testCard.style.display = 'none';
+    return;
+  }
+  box.style.display = 'block';
+  el('outAccount').textContent = connectedAccount;
+  if (chainIdHex) {
+    var dec = parseInt(chainIdHex, 16);
+    el('outChain').textContent = chainIdHex + ' (decimal ' + dec + ')' + (dec === CHAIN_ID ? ' (Base Sepolia, cocok)' : ' (BUKAN 84532)');
+    if (dec !== CHAIN_ID) {
+      chainWarn.className = 'warn';
+      chainWarn.textContent = 'PERHATIAN: chain yang aktif bukan Base Sepolia (84532). Tanda tangan EIP-712 tetap memakai domain chainId 84532, tapi cek dulu network di Rabby sebelum lanjut.';
+    } else {
+      chainWarn.className = 'good';
+      chainWarn.textContent = 'Chain cocok: Base Sepolia (84532).';
+    }
+  } else {
+    el('outChain').textContent = 'tidak bisa dibaca';
+    chainWarn.textContent = '';
+    chainWarn.className = '';
+  }
+  if (addrOk()) {
+    warn.className = 'good';
+    warn.textContent = 'Alamat BENAR. Ini wallet Ticko Tuan Muda. Lanjut ke Langkah 2.';
+    testCard.style.display = 'block';
+  } else {
+    warn.className = 'warn';
+    warn.textContent = 'BERHENTI. Alamat yang terhubung BUKAN wallet Ticko Tuan Muda (' + TARGET + '). Jangan tanda tangani apa pun dengan alamat ini. Ganti akun di Rabby ke akun yang di-import dari Privy, lalu tekan "Hubungkan wallet" lagi.';
+    testCard.style.display = 'none';
+  }
+}
+
+function buildMessage() {
+  var usePreset = el('selMode').value === 'preset';
+  var nonceMs = Date.now();
+  var expiresMs = nonceMs + 10 * 60 * 1000;
+  var signerLower = connectedAccount.toLowerCase();
+  var primaryType, msg, testId;
+  if (usePreset) {
+    var t = null;
+    for (var k = 0; k < TESTS.length; k++) { if (TESTS[k].id === selTest) t = TESTS[k]; }
+    if (!t) throw new Error('Pilih dulu satu tes.');
+    primaryType = t.action;
+    testId = t.id;
+    var p = t.params;
+    if (primaryType === 'Transfer') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', fromAddress: p.fromAddress.toLowerCase(), coinId: Number(p.coinId), amount: String(p.amount), toAddress: p.toAddress.toLowerCase(), nonce: nonceMs, expiresAfter: expiresMs };
+    } else if (primaryType === 'Withdraw') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: Number(p.coinId), amount: String(p.amount), networkId: Number(p.networkId), toAddress: p.toAddress, nonce: nonceMs, expiresAfter: expiresMs };
+    } else if (primaryType === 'Deposit') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: Number(p.coinId), amount: String(p.amount), nonce: nonceMs, expiresAfter: expiresMs };
+    } else if (primaryType === 'ApproveAgent') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', agentAddress: p.agentAddress.toLowerCase(), authorizedAddress: p.authorizedAddress.toLowerCase(), validDays: Number(p.validDays), label: String(p.label), nonce: nonceMs, expiresAfter: expiresMs };
+    }
+  } else {
+    var action = el('inAction').value;
+    primaryType = action;
+    testId = 'CUSTOM-' + action;
+    if (action === 'Transfer') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', fromAddress: TARGET_LOWER, coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), toAddress: (el('inToAddr').value || '').trim().toLowerCase(), nonce: nonceMs, expiresAfter: expiresMs };
+    } else if (action === 'Withdraw') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), networkId: parseInt(el('inNetworkId').value, 10) || 84257, toAddress: (el('inToAddr').value || '').trim(), nonce: nonceMs, expiresAfter: expiresMs };
+    } else if (action === 'Deposit') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), nonce: nonceMs, expiresAfter: expiresMs };
+    } else if (action === 'ApproveAgent') {
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', agentAddress: (el('inAgentAddr').value || '').trim().toLowerCase(), authorizedAddress: (el('inAuthAddr').value || '').trim().toLowerCase(), validDays: parseInt(el('inValidDays').value, 10) || 30, label: String(el('inLabel').value), nonce: nonceMs, expiresAfter: expiresMs };
+    }
+  }
+  if (!msg) throw new Error('Aksi tidak dikenal: ' + String(primaryType));
+  return { primaryType: primaryType, testId: testId, msg: msg, nonceMs: nonceMs, expiresMs: expiresMs };
+}
+
+function startCountdown() {
+  if (countdownTimer) clearInterval(countdownTimer);
+  countdownTimer = setInterval(function () {
+    if (!signed) return;
+    var expMs = Number(signed.expiresAfter);
+    var left = Math.floor((expMs - Date.now()) / 1000);
+    var box = el('outCountdown');
+    if (left <= 0) {
+      box.textContent = 'SUDAH KEDALUWARSA. Tanda tangani lagi.';
+      box.style.color = '#b91c1c';
+      el('expiredWarn').style.display = 'block';
+    } else {
+      var m = Math.floor(left / 60), s = left % 60;
+      box.textContent = 'Sisa waktu: ' + m + ' menit ' + s + ' detik';
+      box.style.color = left < 60 ? '#b91c1c' : '#18181b';
+      el('expiredWarn').style.display = 'none';
+    }
+  }, 1000);
+}
+
+function renderResult(rec) {
+  el('resultCard').style.display = 'block';
+  el('outTestId').textContent = rec.id;
+  el('outAction').textContent = rec.action;
+  el('outSignedAt').textContent = rec.signedAtWita;
+  el('outExpiresAt').textContent = rec.expiresAfterWita;
+  el('outSig').value = rec.signature;
+  el('outR').textContent = rec.r;
+  el('outS').textContent = rec.s;
+  el('outV').textContent = String(rec.v);
+  el('outNonce').textContent = rec.nonce;
+  el('outExpires').textContent = rec.expiresAfter;
+  el('outPostBody').value = JSON.stringify(rec.postBody, null, 2);
+  el('outEndpoint').textContent = rec.endpoint;
+  el('outTypedData').textContent = JSON.stringify(rec.typedData, null, 2);
+  el('copyMsg').textContent = '';
+  startCountdown();
+}
+
+function renderHistory() {
+  if (history.length <= 1) { el('historyCard').style.display = 'none'; return; }
+  el('historyCard').style.display = 'block';
+  var list = el('historyList');
+  list.innerHTML = '';
+  history.forEach(function (h) {
+    var d = document.createElement('div');
+    d.className = 'box';
+    d.style.marginBottom = '8px';
+    var b = document.createElement('b'); b.textContent = h.id + ' - ' + h.action;
+    var br1 = document.createElement('br');
+    var s1 = document.createElement('span'); s1.className = 'mono'; s1.textContent = h.signature.slice(0, 22) + '...';
+    var br2 = document.createElement('br');
+    var s2 = document.createElement('span'); s2.className = 'muted'; s2.textContent = 'Berlaku sampai ' + h.expiresAfterWita + ' WITA';
+    var br3 = document.createElement('br');
+    var btn = document.createElement('button');
+    btn.className = 'secondary';
+    btn.textContent = 'Salin signature ini';
+    btn.addEventListener('click', function () { copyText(h.signature, el('copyMsg')); });
+    d.appendChild(b); d.appendChild(br1); d.appendChild(s1); d.appendChild(br2); d.appendChild(s2); d.appendChild(br3); d.appendChild(btn);
+    list.appendChild(d);
+  });
+}
+
+el('btnConnect').addEventListener('click', async function () {
+  if (!window.ethereum) {
+    el('walletWarn').className = 'warn';
+    el('walletWarn').textContent = 'Tidak ada wallet terdeteksi di browser ini. Buka halaman ini dari browser di dalam aplikasi Rabby (tab Browser), atau dari browser MetaMask.';
+    return;
+  }
+  try {
+    var accounts = await window.ethereum.request({ method: 'eth_requestAccounts' });
+    connectedAccount = accounts && accounts[0] ? accounts[0] : null;
+    try {
+      chainIdHex = await window.ethereum.request({ method: 'eth_chainId' });
+    } catch (e) { chainIdHex = null; }
+    renderWallet();
+  } catch (e) {
+    el('walletWarn').className = 'err';
+    el('walletWarn').textContent = 'Gagal menghubungkan wallet: ' + (e && e.message ? e.message : e);
+  }
+});
+
+if (window.ethereum) {
+  window.ethereum.on('accountsChanged', function (accounts) {
+    connectedAccount = accounts && accounts[0] ? accounts[0] : null;
+    renderWallet();
+  });
+  window.ethereum.on('chainChanged', function (cid) {
+    chainIdHex = cid;
+    renderWallet();
+  });
+}
+
+el('selMode').addEventListener('change', function () {
+  var preset = el('selMode').value === 'preset';
+  el('presetBox').style.display = preset ? 'block' : 'none';
+  el('customBox').style.display = preset ? 'none' : 'block';
+  if (!preset) renderCustomVisibility();
+});
+el('inAction').addEventListener('change', renderCustomVisibility);
+
+el('btnSign').addEventListener('click', async function () {
+  el('signError').textContent = '';
+  el('resultCard').style.display = 'none';
+  if (!connectedAccount || !addrOk()) {
+    el('signError').textContent = 'Alamat wallet tidak cocok dengan wallet Ticko Tuan Muda. BERHENTI. Jangan lanjut.';
+    return;
+  }
+  var built;
+  try {
+    built = buildMessage();
+  } catch (e) {
+    el('signError').textContent = e.message;
+    return;
+  }
+  var typedData = { domain: DOMAIN, types: TYPES, primaryType: built.primaryType, message: built.msg };
+  el('btnSign').disabled = true;
+  el('btnSign').textContent = 'Menunggu Rabby...';
+  try {
+    var sig = await window.ethereum.request({
+      method: 'eth_signTypedData_v4',
+      params: [connectedAccount, JSON.stringify(typedData)]
+    });
+    var parts = splitSig(sig);
+    var base = {
+      nonce: String(built.nonceMs),
+      expires_after: built.expiresMs,
+      signer_address: connectedAccount.toLowerCase(),
+      ticko_chain: 'Testnet',
+      signature_chain_id: CHAIN_ID,
+      signature: parts
+    };
+    var body = null;
+    if (built.primaryType === 'Transfer') {
+      body = Object.assign({}, base, { from_address: built.msg.fromAddress, coin_id: built.msg.coinId, amount: built.msg.amount, to_address: built.msg.toAddress });
+    } else if (built.primaryType === 'Withdraw') {
+      body = Object.assign({}, base, { coin_id: built.msg.coinId, amount: built.msg.amount, network_id: built.msg.networkId, to_address: built.msg.toAddress });
+    } else if (built.primaryType === 'Deposit') {
+      body = Object.assign({}, base, { coin_id: built.msg.coinId, amount: built.msg.amount });
+    } else if (built.primaryType === 'ApproveAgent') {
+      body = Object.assign({}, base, { agent_address: built.msg.agentAddress, authorized_address: built.msg.authorizedAddress, valid_days: built.msg.validDays, label: built.msg.label });
+    }
+    var rec = {
+      id: built.testId,
+      action: built.primaryType,
+      endpoint: ENDPOINTS[built.primaryType],
+      nonce: String(built.nonceMs),
+      expiresAfter: String(built.expiresMs),
+      expiresAfterWita: fmtWita(built.expiresMs),
+      signedAtWita: fmtWita(built.nonceMs),
+      typedData: typedData,
+      signature: sig,
+      r: parts.r, s: parts.s, v: parts.v,
+      postBody: body
+    };
+    signed = rec;
+    history.unshift(rec);
+    renderResult(rec);
+    renderHistory();
+  } catch (e) {
+    el('signError').textContent = 'Gagal tanda tangan: ' + (e && e.message ? e.message : e);
+  } finally {
+    el('btnSign').disabled = false;
+    el('btnSign').textContent = 'Tanda tangani (EIP-712)';
+  }
+});
+
+el('btnCopySig').addEventListener('click', function () {
+  copyText(el('outSig').value, el('copyMsg'));
+});
+el('btnCopyBody').addEventListener('click', function () {
+  copyText(el('outPostBody').value, el('copyMsg'));
+});
+
+renderTests();
+renderCustomVisibility();
+</script>
+</body>
+</html>

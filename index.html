@@ -176,6 +176,12 @@ var SUB = '0x444e0f1c240146196ef42ee98a336e8e8719f5bd';
 var AGENT_DESKTOP = '0x722948650bda41e60f9dc73559ad4fb0140d6659';
 var CHAIN_ID = 84532;
 var DOMAIN = { name: 'Ticko', version: '1', chainId: CHAIN_ID, verifyingContract: '0x0000000000000000000000000000000000000000' };
+var EIP712_DOMAIN_TYPE = [
+  { name: 'name', type: 'string' },
+  { name: 'version', type: 'string' },
+  { name: 'chainId', type: 'uint256' },
+  { name: 'verifyingContract', type: 'address' }
+];
 var TYPES = {
   Transfer: [
     { name: 'signerAddress', type: 'address' },
@@ -487,7 +493,11 @@ el('btnSign').addEventListener('click', async function () {
     el('signError').textContent = e.message;
     return;
   }
-  var typedData = { domain: DOMAIN, types: TYPES, primaryType: built.primaryType, message: built.msg };
+  // Kirim types persis seperti aplikasi Ticko (via viem): EIP712Domain + HANYA tipe aksi yang dipilih.
+  // Sebelumnya halaman ini mengirim 4 tipe sekaligus tanpa EIP712Domain, dan signature-nya tidak verify.
+  var signTypes = { EIP712Domain: EIP712_DOMAIN_TYPE };
+  signTypes[built.primaryType] = TYPES[built.primaryType];
+  var typedData = { domain: DOMAIN, types: signTypes, primaryType: built.primaryType, message: built.msg };
   el('btnSign').disabled = true;
   el('btnSign').textContent = 'Menunggu Rabby...';
   try {

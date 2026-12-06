@@ -174,10 +174,11 @@ var TARGET = '0xd52941da96cc583f49deb0b6e1190698442e25a0';
 var TARGET_LOWER = TARGET.toLowerCase();
 var SUB = '0x444e0f1c240146196ef42ee98a336e8e8719f5bd';
 var AGENT_DESKTOP = '0x722948650bda41e60f9dc73559ad4fb0140d6659';
-// Alamat Solana throwaway (format base58 valid) untuk withdraw ke SOL_DEV (networkId 4).
-// Satu-satunya jaringan withdraw USDT yang didukung (dari /api/v1/token-items).
-// Bukan wallet asli Tuan Muda; withdraw 99999 pasti gagal di saldo jadi tidak ada dana bergerak.
-var SOL_DEST = 'AXTJJbpo4fAJnnEraHsQP2vQkKAgqCesqYVLhnQaUS6x';
+// Alamat Solana ASLI Tuan Muda (Agentic wallet) untuk withdraw ke SOL_DEV (networkId 4).
+// Dipakai atas perintah Suci 6 Des 09:20 ("Coba pakai wallet Solana asli") setelah alamat
+// throwaway ditolak server ("Withdrawal address is invalid", kemungkinan cek keberadaan akun Devnet).
+// Withdraw 99999 pasti gagal di saldo jadi tidak ada dana yang bergerak.
+var SOL_DEST = 'H7F4Yf2vgq6iV3Hnc9aSd7ZyVoUPw1ft73JxXWEz69F2';
 var CHAIN_ID = 84532;
 var DOMAIN = { name: 'Ticko', version: '1', chainId: CHAIN_ID, verifyingContract: '0x0000000000000000000000000000000000000000' };
 var EIP712_DOMAIN_TYPE = [

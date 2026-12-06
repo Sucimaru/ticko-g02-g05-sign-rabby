@@ -100,8 +100,8 @@
       <input id="inToAddr" value="0x444e0f1c240146196ef42ee98a336e8e8719f5bd">
     </div>
     <div id="customNetworkWrap" style="display:none">
-      <label>Network ID (84257 = testnet)</label>
-      <input id="inNetworkId" value="84257">
+      <label>Network ID (Ticko network ID; 4 = SOL_DEV, satu-satunya jaringan withdraw USDT)</label>
+      <input id="inNetworkId" value="4">
     </div>
     <div id="customAgentWrap" style="display:none">
       <label>Agent address</label>
@@ -174,6 +174,10 @@ var TARGET = '0xd52941da96cc583f49deb0b6e1190698442e25a0';
 var TARGET_LOWER = TARGET.toLowerCase();
 var SUB = '0x444e0f1c240146196ef42ee98a336e8e8719f5bd';
 var AGENT_DESKTOP = '0x722948650bda41e60f9dc73559ad4fb0140d6659';
+// Alamat Solana throwaway (format base58 valid) untuk withdraw ke SOL_DEV (networkId 4).
+// Satu-satunya jaringan withdraw USDT yang didukung (dari /api/v1/token-items).
+// Bukan wallet asli Tuan Muda; withdraw 99999 pasti gagal di saldo jadi tidak ada dana bergerak.
+var SOL_DEST = 'AXTJJbpo4fAJnnEraHsQP2vQkKAgqCesqYVLhnQaUS6x';
 var CHAIN_ID = 84532;
 var DOMAIN = { name: 'Ticko', version: '1', chainId: CHAIN_ID, verifyingContract: '0x0000000000000000000000000000000000000000' };
 var EIP712_DOMAIN_TYPE = [
@@ -234,7 +238,7 @@ var TESTS = [
   { id: 'T3', action: 'Transfer', name: 'T3 - Transfer di bawah minimum', desc: 'Transfer 0,000001 USDT. Server seharusnya MENOLAK bila ada minimum transfer.', params: { amount: '0.000001', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
   { id: 'T4', action: 'Transfer', name: 'T4 - Transfer amount negatif', desc: 'Transfer -1 USDT. Server seharusnya MENOLAK.', params: { amount: '-1', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
   { id: 'T5', action: 'Transfer', name: 'T5 - Transfer desimal berlebih', desc: 'Transfer 1,0000001 USDT (7 desimal, USDT 6 desimal). Cek apakah server membulatkan / menolak.', params: { amount: '1.0000001', coinId: 1001, fromAddress: TARGET, toAddress: SUB } },
-  { id: 'T6', action: 'Withdraw', name: 'T6 - Withdraw melebihi saldo', desc: 'Withdraw 99.999 USDT ke alamat sendiri. Server seharusnya MENOLAK.', params: { amount: '99999', coinId: 1001, networkId: 84257, toAddress: TARGET } },
+  { id: 'T6', action: 'Withdraw', name: 'T6 - Withdraw melebihi saldo (retry)', desc: 'Withdraw 99.999 USDT ke Solana Devnet (networkId 4, satu-satunya jaringan withdraw USDT). Server seharusnya MENOLAK karena saldo tidak cukup.', params: { amount: '99999', coinId: 1001, networkId: 4, toAddress: SOL_DEST } },
   { id: 'T7', action: 'Deposit', name: 'T7 - Deposit faucet amount besar (G-05)', desc: 'Klaim faucet 100.000 USDT (normalnya 10.000). PERHATIAN: kalau server menerima, saldo testnet bertambah 100.000 USDT (dana testnet, tanpa nilai). Itu justru bukti temuannya.', params: { amount: '100000', coinId: 1001 } },
   { id: 'T8', action: 'ApproveAgent', name: 'T8 - ApproveAgent label 500 karakter', desc: 'Label 500 huruf A. Server seharusnya MENOLAK bila ada batas panjang label.', params: { agentAddress: AGENT_DESKTOP, authorizedAddress: SUB, validDays: 30, label: new Array(501).join('A') } },
   { id: 'T9', action: 'ApproveAgent', name: 'T9 - ApproveAgent label kosong', desc: 'Label kosong. Server seharusnya MENOLAK bila label wajib diisi.', params: { agentAddress: AGENT_DESKTOP, authorizedAddress: SUB, validDays: 30, label: '' } }
@@ -365,7 +369,7 @@ function buildMessage() {
     if (action === 'Transfer') {
       msg = { signerAddress: signerLower, tickoChain: 'Testnet', fromAddress: TARGET_LOWER, coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), toAddress: (el('inToAddr').value || '').trim().toLowerCase(), nonce: nonceMs, expiresAfter: expiresMs };
     } else if (action === 'Withdraw') {
-      msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), networkId: parseInt(el('inNetworkId').value, 10) || 84257, toAddress: (el('inToAddr').value || '').trim(), nonce: nonceMs, expiresAfter: expiresMs };
+      msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), networkId: parseInt(el('inNetworkId').value, 10) || 4, toAddress: (el('inToAddr').value || '').trim(), nonce: nonceMs, expiresAfter: expiresMs };
     } else if (action === 'Deposit') {
       msg = { signerAddress: signerLower, tickoChain: 'Testnet', coinId: parseInt(el('inCoinId').value, 10) || 1001, amount: String(el('inAmount').value), nonce: nonceMs, expiresAfter: expiresMs };
     } else if (action === 'ApproveAgent') {
